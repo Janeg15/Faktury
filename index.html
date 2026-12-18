@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FakturaPRO – Generator Faktur VAT / Rachunków</title>
+    <title>FakturaPRO – Generator Faktur, Rachunków i Paragonów</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -18,6 +18,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
                         brand: {
@@ -41,48 +42,48 @@
             color: #0f172a;
         }
 
-        /* Custom scrollbar for editor */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* A4 Paper Preview Styling */
+        /* A4 Paper Preview */
         .a4-paper {
             width: 210mm;
             min-height: 297mm;
             background: #ffffff;
             box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
             margin: 0 auto;
-            padding: 16mm 18mm;
+            padding: 15mm 17mm;
             box-sizing: border-box;
             position: relative;
             color: #1e293b;
         }
 
+        /* Thermal Receipt Preview (80mm / ~320px) */
+        .receipt-paper {
+            width: 320px;
+            max-width: 100%;
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+            margin: 0 auto;
+            padding: 20px 16px;
+            box-sizing: border-box;
+            font-family: 'JetBrains Mono', monospace;
+            color: #0f172a;
+            position: relative;
+            border-top: 4px dashed #cbd5e1;
+            border-bottom: 4px dashed #cbd5e1;
+        }
+
         @media (max-width: 1280px) {
-            .a4-wrapper {
-                overflow-x: auto;
-                padding: 12px;
-            }
+            .a4-wrapper { overflow-x: auto; padding: 12px; }
         }
 
         /* Print Media Styles */
         @media print {
-            @page {
-                size: A4;
-                margin: 0;
-            }
+            @page { margin: 0; }
             body {
                 background: #ffffff !important;
                 margin: 0 !important;
@@ -90,15 +91,15 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
             .print-only-container {
-                display: block !important;
+                display: flex !important;
+                justify-content: center !important;
                 width: 100% !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 overflow: visible !important;
+                background: #ffffff !important;
             }
             .a4-paper {
                 width: 210mm !important;
@@ -107,11 +108,25 @@
                 padding: 14mm 16mm !important;
                 box-shadow: none !important;
                 border: none !important;
-                border-radius: 0 !important;
+            }
+            .receipt-paper {
+                width: 80mm !important;
+                margin: 8mm auto !important;
+                padding: 6mm 5mm !important;
+                box-shadow: none !important;
+                border: none !important;
             }
         }
 
-        /* Subtle transitions */
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+
         .toast-enter {
             animation: slideUp 0.25s ease-out forwards;
         }
@@ -126,20 +141,18 @@
     <!-- Top Navigation Header -->
     <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-[1920px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Brand Logo -->
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm">
-                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <i data-lucide="receipt" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
                         Faktura<span class="text-brand-600">PRO</span>
                     </h1>
-                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Generator Faktur VAT / Rachunków</p>
+                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Faktury VAT • Bez VAT • Paragony</p>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="flex items-center gap-2">
                 <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
                     <i data-lucide="history" class="w-4 h-4"></i>
@@ -147,9 +160,9 @@
                     <span id="historyBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold bg-brand-100 text-brand-700 rounded-full">0</span>
                 </button>
 
-                <button onclick="createNewInvoice()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors" title="Nowa faktura">
+                <button onclick="createNewDocument()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors" title="Nowy dokument">
                     <i data-lucide="file-plus" class="w-4 h-4"></i>
-                    <span class="hidden lg:inline">Nowa</span>
+                    <span class="hidden lg:inline">Nowy</span>
                 </button>
 
                 <button onclick="saveToHistory()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-brand-700 bg-brand-50 border border-brand-200 hover:bg-brand-100 rounded-lg transition-colors">
@@ -170,158 +183,258 @@
                 <i data-lucide="edit-3" class="w-4 h-4"></i> Edycja
             </button>
             <button id="tabPreview" onclick="switchMobileTab('preview')" class="py-2.5 text-sm font-medium text-slate-600 border-b-2 border-transparent flex items-center justify-center gap-2">
-                <i data-lucide="eye" class="w-4 h-4"></i> Podgląd A4
+                <i data-lucide="eye" class="w-4 h-4"></i> Podgląd
             </button>
         </div>
     </header>
 
-    <!-- Main Workspace (Split View on Desktop) -->
+    <!-- Main Workspace -->
     <main class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto">
 
-        <!-- LEFT PANEL: Editor Form -->
-        <section id="editorPanel" class="no-print w-full lg:w-[46%] xl:w-[44%] bg-white lg:border-r border-slate-200 p-4 sm:p-6 overflow-y-auto space-y-6">
+        <!-- LEFT PANEL: Editor -->
+        <section id="editorPanel" class="no-print w-full lg:w-[48%] xl:w-[45%] bg-white lg:border-r border-slate-200 p-4 sm:p-5 overflow-y-auto space-y-5">
+
+            <!-- Mode Switcher: Faktura vs Paragon vs Rachunek -->
+            <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1">
+                <button id="modeBtn-invoice" onclick="setDocMode('invoice')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Faktura
+                </button>
+                <button id="modeBtn-receipt" onclick="setDocMode('receipt')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="receipt" class="w-4 h-4"></i> Paragon
+                </button>
+                <button id="modeBtn-bill" onclick="setDocMode('bill')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="file-check" class="w-4 h-4"></i> Rachunek
+                </button>
+            </div>
+
+            <!-- KEY TOGGLE: VAT Exempt / Bez VAT -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                    <div class="mt-0.5 text-amber-600">
+                        <i data-lucide="percent" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Podatnik zwolniony z VAT (bez VAT)</p>
+                        <p class="text-[11px] text-slate-600">Ukrywa kolumny Netto, VAT i rozbicie stawek. Zostawia tylko cenę końcową.</p>
+                    </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="vatExemptToggle" onchange="toggleVatExempt(this.checked)" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                </label>
+            </div>
 
             <!-- Section 1: Document Details -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="file-badge" class="w-4 h-4 text-brand-600"></i>
-                        Dane dokumentu
-                    </h2>
-                    <div class="flex items-center gap-2">
-                        <label for="currency" class="text-xs font-medium text-slate-500">Waluta:</label>
-                        <select id="currency" onchange="updateState('currency', this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                            <option value="PLN">PLN (zł)</option>
-                            <option value="EUR">EUR (€)</option>
-                            <option value="USD">USD ($)</option>
-                        </select>
+            <details open class="bg-slate-50/70 border border-slate-200 rounded-xl overflow-hidden group">
+                <summary class="px-4 py-3 cursor-pointer flex items-center justify-between font-bold text-xs uppercase tracking-wider text-slate-800 select-none hover:bg-slate-100/70">
+                    <span class="flex items-center gap-2"><i data-lucide="file-badge" class="w-4 h-4 text-brand-600"></i> Dane dokumentu i tytuł</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div class="p-4 pt-2 border-t border-slate-200/70 space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Edytowalny tytuł dokumentu</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="docTitle" oninput="updateState('docTitle', this.value)" class="flex-1 text-sm font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                                <select onchange="if(this.value) { updateState('docTitle', this.value); document.getElementById('docTitle').value = this.value; this.value=''; }" class="text-xs bg-white border border-slate-300 rounded-lg px-2 py-2 outline-none">
+                                    <option value="">Szybki wybór...</option>
+                                    <option value="Faktura VAT">Faktura VAT</option>
+                                    <option value="Faktura">Faktura</option>
+                                    <option value="Faktura uproszczona">Faktura uproszczona</option>
+                                    <option value="Faktura Proforma">Faktura Proforma</option>
+                                    <option value="Rachunek">Rachunek</option>
+                                    <option value="Paragon">Paragon</option>
+                                    <option value="Dowód sprzedaży">Dowód sprzedaży</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Numer dokumentu</label>
+                            <input type="text" id="docNumber" oninput="updateState('docNumber', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Waluta</label>
+                            <select id="currency" onchange="updateState('currency', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="PLN">PLN (zł)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="USD">USD ($)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Data wystawienia</label>
+                            <input type="date" id="issueDate" oninput="updateState('issueDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Data sprzedaży / usługi</label>
+                            <input type="date" id="saleDate" oninput="updateState('saleDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Termin płatności</label>
+                            <input type="date" id="dueDate" oninput="updateState('dueDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Forma płatności</label>
+                            <select id="paymentMethod" onchange="updateState('paymentMethod', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Przelew">Przelew</option>
+                                <option value="Gotówka">Gotówka</option>
+                                <option value="Karta">Karta</option>
+                                <option value="BLIK">BLIK</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
+            </details>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Section 2: Appearance & Visibility Options -->
+            <details class="bg-slate-50/70 border border-slate-200 rounded-xl overflow-hidden group">
+                <summary class="px-4 py-3 cursor-pointer flex items-center justify-between font-bold text-xs uppercase tracking-wider text-slate-800 select-none hover:bg-slate-100/70">
+                    <span class="flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-brand-600"></i> Personalizacja, Logo i Widoczność pól</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div class="p-4 pt-3 border-t border-slate-200/70 space-y-4">
+                    <!-- Accent Color -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Typ dokumentu</label>
-                        <select id="docType" onchange="updateState('docType', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                            <option value="Faktura VAT">Faktura VAT</option>
-                            <option value="Faktura Proforma">Faktura Proforma</option>
-                            <option value="Rachunek">Rachunek</option>
-                        </select>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">Kolor akcentu dokumentu</label>
+                        <div class="flex flex-wrap gap-2" id="accentColorPicker">
+                            <!-- Rendered by JS -->
+                        </div>
                     </div>
+
+                    <!-- Custom Logo -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Numer dokumentu</label>
-                        <input type="text" id="docNumber" oninput="updateState('docNumber', this.value)" placeholder="np. FV/2026/12/01" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Własne logo (zapisywane lokalnie)</label>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer">
+                                <i data-lucide="image-plus" class="w-4 h-4 text-brand-600"></i> Wgraj logo
+                                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                            </label>
+                            <button id="removeLogoBtn" onclick="removeLogo()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-lg">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Usuń logo
+                            </button>
+                            <img id="logoThumb" class="hidden h-8 max-w-[100px] object-contain rounded border border-slate-200 bg-white p-0.5" alt="Logo">
+                        </div>
                     </div>
+
+                    <!-- Visibility Checkboxes -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Data wystawienia</label>
-                        <input type="date" id="issueDate" oninput="updateState('issueDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">Widoczność sekcji na wydruku</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowNip" onchange="updateOption('showNip', this.checked)" class="rounded text-brand-600"> Pokaż NIP (sprzedawcy i nabywcy)
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowBank" onchange="updateOption('showBank', this.checked)" class="rounded text-brand-600"> Pokaż numer konta bankowego
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowPayment" onchange="updateOption('showPayment', this.checked)" class="rounded text-brand-600"> Pokaż termin i formę płatności
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowNotes" onchange="updateOption('showNotes', this.checked)" class="rounded text-brand-600"> Pokaż uwagi / podstawę zwolnienia
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowSignatures" onchange="updateOption('showSignatures', this.checked)" class="rounded text-brand-600"> Pokaż pola na podpisy
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowSaleDate" onchange="updateOption('showSaleDate', this.checked)" class="rounded text-brand-600"> Pokaż datę sprzedaży
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowBuyer" onchange="updateOption('showBuyer', this.checked)" class="rounded text-brand-600"> Pokaż dane nabywcy
+                            </label>
+                            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-brand-300">
+                                <input type="checkbox" id="optShowDiscount" onchange="updateOption('showDiscount', this.checked)" class="rounded text-brand-600"> Włącz kolumnę Rabat (%)
+                            </label>
+                        </div>
                     </div>
+
+                    <!-- Custom Buyer Label -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Data sprzedaży / usługi</label>
-                        <input type="date" id="saleDate" oninput="updateState('saleDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Etykieta sekcji nabywcy</label>
+                        <input type="text" id="buyerLabel" oninput="updateOption('buyerLabel', this.value)" placeholder="np. Nabywca / Klient / Kupujący" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
+
+                    <!-- Custom Units -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Termin płatności</label>
-                        <input type="date" id="dueDate" oninput="updateState('dueDate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Metoda płatności</label>
-                        <select id="paymentMethod" onchange="updateState('paymentMethod', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                            <option value="Przelew">Przelew</option>
-                            <option value="Gotówka">Gotówka</option>
-                            <option value="Karta">Karta</option>
-                        </select>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Własne jednostki miary</label>
+                        <div class="flex flex-wrap gap-1.5 mb-2" id="unitsList"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="newUnitInput" placeholder="np. pakiet, mb, l" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                            <button onclick="addCustomUnit()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 text-white rounded-lg hover:bg-slate-900">Dodaj j.m.</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- Section 2: Seller & Buyer -->
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <!-- Seller -->
-                <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i data-lucide="building-2" class="w-4 h-4 text-brand-600"></i>
-                            Sprzedawca
-                        </h2>
-                        <button onclick="saveDefaultSeller()" class="text-[11px] font-semibold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-1 rounded-md transition-colors flex items-center gap-1" title="Zapisz dane sprzedawcy jako domyślne w przeglądarce">
-                            <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Zapisz domyślne
-                        </button>
+            <!-- Section 3: Seller & Buyer -->
+            <details open class="bg-slate-50/70 border border-slate-200 rounded-xl overflow-hidden group">
+                <summary class="px-4 py-3 cursor-pointer flex items-center justify-between font-bold text-xs uppercase tracking-wider text-slate-800 select-none hover:bg-slate-100/70">
+                    <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-brand-600"></i> Sprzedawca i Nabywca</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div class="p-4 pt-3 border-t border-slate-200/70 grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <!-- Seller -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700 uppercase">Sprzedawca</span>
+                            <button onclick="saveDefaultSeller()" class="text-[11px] font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-0.5 rounded inline-flex items-center gap-1">
+                                <i data-lucide="bookmark-check" class="w-3 h-3"></i> Zapisz domyślne
+                            </button>
+                        </div>
+                        <input type="text" id="sellerName" oninput="updateParty('seller', 'name', this.value)" placeholder="Nazwa firmy / Imię i nazwisko" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                        <input type="text" id="sellerNip" oninput="updateParty('seller', 'nip', this.value)" placeholder="NIP (opcjonalnie)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                        <textarea id="sellerAddress" rows="2" oninput="updateParty('seller', 'address', this.value)" placeholder="Adres (ulica, kod, miasto)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                        <input type="text" id="sellerBank" oninput="updateParty('seller', 'bank', this.value)" placeholder="Numer konta bankowego (IBAN)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 font-mono">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nazwa firmy / Imię i nazwisko</label>
-                        <input type="text" id="sellerName" oninput="updateParty('seller', 'name', this.value)" placeholder="np. Studio Kreatywne Sp. z o.o." class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">NIP</label>
-                        <input type="text" id="sellerNip" oninput="updateParty('seller', 'nip', this.value)" placeholder="np. 123-456-78-90" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Adres</label>
-                        <textarea id="sellerAddress" rows="2" oninput="updateParty('seller', 'address', this.value)" placeholder="ul. Przykładowa 12/4&#10;34-400 Nowy Targ" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none resize-none"></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Numer konta bankowego (IBAN)</label>
-                        <input type="text" id="sellerBank" oninput="updateParty('seller', 'bank', this.value)" placeholder="00 1234 5678 9012 3456 7890 1234" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none font-mono">
+
+                    <!-- Buyer -->
+                    <div class="space-y-2.5" id="buyerEditorBox">
+                        <div class="flex items-center justify-between h-[24px]">
+                            <span class="text-xs font-bold text-slate-700 uppercase">Nabywca</span>
+                            <span id="buyerHiddenHint" class="hidden text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Ukryte na podglądzie</span>
+                        </div>
+                        <input type="text" id="buyerName" oninput="updateParty('buyer', 'name', this.value)" placeholder="Nazwa firmy / Imię i nazwisko" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                        <input type="text" id="buyerNip" oninput="updateParty('buyer', 'nip', this.value)" placeholder="NIP (opcjonalnie)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                        <textarea id="buyerAddress" rows="2" oninput="updateParty('buyer', 'address', this.value)" placeholder="Adres (ulica, kod, miasto)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
                     </div>
                 </div>
+            </details>
 
-                <!-- Buyer -->
-                <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
-                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 h-[26px]">
-                        <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
-                        Nabywca
-                    </h2>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nazwa firmy / Imię i nazwisko</label>
-                        <input type="text" id="buyerName" oninput="updateParty('buyer', 'name', this.value)" placeholder="np. Jan Kowalski Usługi" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">NIP (opcjonalnie)</label>
-                        <input type="text" id="buyerNip" oninput="updateParty('buyer', 'nip', this.value)" placeholder="np. 987-654-32-10" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Adres</label>
-                        <textarea id="buyerAddress" rows="2" oninput="updateParty('buyer', 'address', this.value)" placeholder="ul. Słoneczna 5&#10;31-000 Kraków" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none resize-none"></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section 3: Line Items -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="list" class="w-4 h-4 text-brand-600"></i>
-                        Pozycje na fakturze
-                    </h2>
-                    <button onclick="addItem()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-700 hover:bg-brand-800 px-3 py-1.5 rounded-lg transition-colors shadow-sm">
+            <!-- Section 4: Line Items -->
+            <details open class="bg-slate-50/70 border border-slate-200 rounded-xl overflow-hidden group">
+                <summary class="px-4 py-3 cursor-pointer flex items-center justify-between font-bold text-xs uppercase tracking-wider text-slate-800 select-none hover:bg-slate-100/70">
+                    <span class="flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-brand-600"></i> Pozycje na dokumencie</span>
+                    <button type="button" onclick="event.preventDefault(); addItem();" class="inline-flex items-center gap-1 text-[11px] normal-case font-semibold text-white bg-brand-700 hover:bg-brand-800 px-2.5 py-1 rounded-lg transition-colors">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Dodaj pozycję
                     </button>
-                </div>
-
-                <div id="itemsContainer" class="space-y-3">
+                </summary>
+                <div class="p-4 pt-3 border-t border-slate-200/70 space-y-3" id="itemsContainer">
                     <!-- Dynamic items rendered via JS -->
                 </div>
-            </div>
+            </details>
 
-            <!-- Section 4: Notes / Annotations -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3">
-                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="message-square-text" class="w-4 h-4 text-brand-600"></i>
-                    Uwagi / Adnotacje
-                </h2>
-                <textarea id="notes" rows="2" oninput="updateState('notes', this.value)" placeholder="np. Zapłacono przelewem. Mechanizm podzielonej płatności (Split payment)." class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
-                <div class="flex flex-wrap gap-1.5">
-                    <button onclick="appendNote('Zapłacono w całości.')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-300 hover:border-brand-400 hover:text-brand-700 rounded-full transition-colors">+ Zapłacono</button>
-                    <button onclick="appendNote('Mechanizm podzielonej płatności (Split payment).')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-300 hover:border-brand-400 hover:text-brand-700 rounded-full transition-colors">+ Split payment</button>
-                    <button onclick="appendNote('Odwrotne obciążenie.')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-300 hover:border-brand-400 hover:text-brand-700 rounded-full transition-colors">+ Odwrotne obciążenie</button>
+            <!-- Section 5: Notes / VAT Exemption Legal Basis -->
+            <details open class="bg-slate-50/70 border border-slate-200 rounded-xl overflow-hidden group">
+                <summary class="px-4 py-3 cursor-pointer flex items-center justify-between font-bold text-xs uppercase tracking-wider text-slate-800 select-none hover:bg-slate-100/70">
+                    <span class="flex items-center gap-2"><i data-lucide="message-square-text" class="w-4 h-4 text-brand-600"></i> Uwagi / Podstawa zwolnienia z VAT</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div class="p-4 pt-3 border-t border-slate-200/70 space-y-2.5">
+                    <textarea id="notes" rows="2" oninput="updateState('notes', this.value)" placeholder="Wpisz uwagi, adnotacje lub podstawę prawną zwolnienia z VAT..." class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setNote('Zwolnienie z VAT na podstawie art. 113 ust. 1 i 9 ustawy o VAT.')" class="text-[11px] font-medium px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-full transition-colors">art. 113 ust. 1 i 9 (limit 200 tys.)</button>
+                        <button onclick="setNote('Działalność nierejestrowana – zwolnienie z VAT na podstawie art. 113 ust. 1 ustawy o VAT.')" class="text-[11px] font-medium px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-full transition-colors">Działalność nierejestrowana</button>
+                        <button onclick="appendNote('Zapłacono w całości.')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-300 hover:border-brand-400 rounded-full transition-colors">+ Zapłacono</button>
+                        <button onclick="appendNote('Mechanizm podzielonej płatności (Split payment).')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-300 hover:border-brand-400 rounded-full transition-colors">+ Split payment</button>
+                        <button onclick="setNote('')" class="text-[11px] font-medium px-2.5 py-1 bg-white border border-slate-200 text-slate-500 hover:text-rose-600 rounded-full transition-colors">Wyczyść</button>
+                    </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- Section 5: Data Portability (JSON Export/Import) -->
+            <!-- Data Portability -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6 border-t border-slate-200">
                 <p class="text-xs text-slate-500 flex items-center gap-1.5">
                     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                    Dane zapisywane lokalnie w przeglądarce (localStorage).
+                    Wszystko zapisywane lokalnie (localStorage).
                 </p>
                 <div class="flex items-center gap-2">
                     <button onclick="exportCurrentJSON()" class="text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
@@ -335,11 +448,11 @@
             </div>
         </section>
 
-        <!-- RIGHT PANEL: Live A4 Preview -->
+        <!-- RIGHT PANEL: Live Preview -->
         <section id="previewPanel" class="hidden lg:flex flex-1 bg-slate-200/70 p-4 sm:p-8 overflow-y-auto justify-center items-start print-only-container">
             <div class="a4-wrapper w-full flex justify-center">
-                <div id="invoicePreview" class="a4-paper flex flex-col justify-between text-slate-800">
-                    <!-- Invoice content rendered dynamically via JS -->
+                <div id="invoicePreview">
+                    <!-- Dynamic A4 or Receipt rendered here -->
                 </div>
             </div>
         </section>
@@ -348,19 +461,26 @@
     <!-- History Modal -->
     <div id="historyModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Historia dokumentów</h3>
-                    <p class="text-xs text-slate-500">Zapisane faktury w pamięci przeglądarki</p>
+                    <p class="text-xs text-slate-500">Zapisane faktury, rachunki i paragony</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="exportAllHistoryJSON()" class="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Eksportuj wszystko
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Eksportuj bazę
                     </button>
                     <button onclick="closeHistoryModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="px-6 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2">
+                <button onclick="setHistoryFilter('all')" id="hFilter-all" class="px-3 py-1 text-xs font-semibold rounded-full transition-colors">Wszystkie</button>
+                <button onclick="setHistoryFilter('invoice')" id="hFilter-invoice" class="px-3 py-1 text-xs font-semibold rounded-full transition-colors">Faktury / Rachunki</button>
+                <button onclick="setHistoryFilter('receipt')" id="hFilter-receipt" class="px-3 py-1 text-xs font-semibold rounded-full transition-colors">Paragony</button>
             </div>
 
             <div id="historyList" class="p-6 overflow-y-auto flex-1 space-y-3 bg-slate-50">
@@ -373,67 +493,86 @@
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
+    <!-- Toast Container -->
     <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <script>
-        // Storage keys
         const STORAGE_KEYS = {
-            HISTORY: 'fakturapro_history_v1',
+            HISTORY: 'fakturapro_history_v2',
             DEFAULT_SELLER: 'fakturapro_default_seller_v1',
-            DRAFT: 'fakturapro_draft_v1'
+            DRAFT: 'fakturapro_draft_v2',
+            UNITS: 'fakturapro_units_v1',
+            LOGO: 'fakturapro_logo_v1'
         };
 
-        // Helper: today's date in YYYY-MM-DD
+        const ACCENT_COLORS = [
+            { id: 'indigo', label: 'Granatowy', primary: '#3730a3', light: '#eef2ff', border: '#c7d2fe' },
+            { id: 'slate', label: 'Czarny', primary: '#0f172a', light: '#f8fafc', border: '#cbd5e1' },
+            { id: 'emerald', label: 'Zielony', primary: '#065f46', light: '#ecfdf5', border: '#a7f3d0' },
+            { id: 'purple', label: 'Fioletowy', primary: '#6b21a8', light: '#faf5ff', border: '#e9d5ff' }
+        ];
+
+        let customUnits = JSON.parse(localStorage.getItem(STORAGE_KEYS.UNITS) || '["szt.", "usł.", "godz.", "kg", "km", "komplet"]');
+        let historyFilter = 'all';
+
         function getTodayStr(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
             return d.toISOString().split('T')[0];
         }
 
-        // Helper: generate default invoice number
-        function generateDocNumber() {
+        function generateDocNumber(mode = 'invoice') {
             const now = new Date();
             const yyyy = now.getFullYear();
             const mm = String(now.getMonth() + 1).padStart(2, '0');
-            return `FV/${yyyy}/${mm}/01`;
+            const prefix = mode === 'receipt' ? 'PAR' : mode === 'bill' ? 'RACH' : 'FV';
+            return `${prefix}/${yyyy}/${mm}/01`;
         }
 
-        // Helper: create unique id
         function uid() {
             return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         }
 
-        // Default blank invoice state
-        function createDefaultInvoice() {
+        function createDefaultDocument(mode = 'invoice') {
             const savedSeller = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEFAULT_SELLER) || 'null');
             return {
                 id: uid(),
-                docType: 'Faktura VAT',
-                docNumber: generateDocNumber(),
+                docMode: mode, // 'invoice' | 'receipt' | 'bill'
+                docTitle: mode === 'receipt' ? 'Paragon' : mode === 'bill' ? 'Rachunek' : 'Faktura VAT',
+                docNumber: generateDocNumber(mode),
                 issueDate: getTodayStr(0),
                 saleDate: getTodayStr(0),
                 dueDate: getTodayStr(14),
                 paymentMethod: 'Przelew',
                 currency: 'PLN',
+                vatExempt: false,
+                accentColor: 'indigo',
+                options: {
+                    showNip: true,
+                    showBank: true,
+                    showPayment: true,
+                    showNotes: true,
+                    showSignatures: mode !== 'receipt',
+                    showSaleDate: mode !== 'receipt',
+                    showBuyer: mode !== 'receipt',
+                    showDiscount: false,
+                    buyerLabel: 'Nabywca'
+                },
                 seller: savedSeller || {
                     name: 'Twoja Firma Sp. z o.o.',
                     nip: '123-456-78-90',
                     address: 'ul. Przykładowa 10\n34-400 Nowy Targ',
                     bank: 'PL 00 1234 5678 9012 3456 7890 1234'
                 },
-                buyer: {
-                    name: '',
-                    nip: '',
-                    address: ''
-                },
+                buyer: { name: '', nip: '', address: '' },
                 items: [
                     {
                         id: uid(),
-                        name: 'Usługa programistyczna / konsultacja',
+                        name: 'Usługa / produkt',
                         qty: 1,
-                        unit: 'usł.',
-                        netPrice: 1500.00,
+                        unit: 'szt.',
+                        netPrice: 100.00,
+                        discount: 0,
                         vatRate: '23'
                     }
                 ],
@@ -441,9 +580,12 @@
             };
         }
 
-        let state = createDefaultInvoice();
+        let state = createDefaultDocument('invoice');
 
-        // Currency formatting
+        function getAccent() {
+            return ACCENT_COLORS.find(c => c.id === state.accentColor) || ACCENT_COLORS[0];
+        }
+
         function formatMoney(amount, currency = state.currency) {
             const num = Number(amount) || 0;
             const formatted = num.toLocaleString('pl-PL', {
@@ -454,15 +596,12 @@
             return `${formatted} ${symbols[currency] || currency}`;
         }
 
-        // Polish date formatting DD.MM.YYYY
         function formatDatePL(dateStr) {
             if (!dateStr) return '—';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+            const p = dateStr.split('-');
+            return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : dateStr;
         }
 
-        // Escape HTML to prevent XSS in preview
         function esc(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -472,7 +611,6 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Toast notifications
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
@@ -481,8 +619,8 @@
                 error: 'bg-rose-600 text-white border-rose-700',
                 info: 'bg-brand-700 text-white border-brand-800'
             };
-            toast.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${esc(message)}</span>`;
+            toast.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
+            toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -491,27 +629,35 @@
             }, 2800);
         }
 
-        // Calculations
+        // Calculations (handles VAT exempt and optional % discount)
         function calculateTotals() {
             let totalNet = 0;
             let totalVat = 0;
             let totalGross = 0;
             const vatBreakdown = {};
 
+            const isExempt = state.vatExempt || state.docMode === 'bill';
+
             const calculatedItems = state.items.map(item => {
                 const qty = parseFloat(item.qty) || 0;
-                const netPrice = parseFloat(item.netPrice) || 0;
-                const netValue = qty * netPrice;
-                const isNumericVat = !['zw', 'np'].includes(item.vatRate);
-                const vatPercent = isNumericVat ? parseFloat(item.vatRate) : 0;
-                const vatValue = netValue * (vatPercent / 100);
-                const grossValue = netValue + vatValue;
+                const basePrice = parseFloat(item.netPrice) || 0;
+                const discountPct = state.options.showDiscount ? (parseFloat(item.discount) || 0) : 0;
+                const unitPriceAfterDiscount = basePrice * (1 - Math.min(Math.max(discountPct, 0), 100) / 100);
+                const netValue = qty * unitPriceAfterDiscount;
 
+                let vatValue = 0;
+                if (!isExempt) {
+                    const isNumericVat = !['zw', 'np'].includes(item.vatRate);
+                    const vatPercent = isNumericVat ? parseFloat(item.vatRate) : 0;
+                    vatValue = netValue * (vatPercent / 100);
+                }
+
+                const grossValue = netValue + vatValue;
                 totalNet += netValue;
                 totalVat += vatValue;
                 totalGross += grossValue;
 
-                const rateKey = item.vatRate;
+                const rateKey = isExempt ? 'zw' : item.vatRate;
                 if (!vatBreakdown[rateKey]) {
                     vatBreakdown[rateKey] = { rate: rateKey, net: 0, vat: 0, gross: 0 };
                 }
@@ -519,7 +665,7 @@
                 vatBreakdown[rateKey].vat += vatValue;
                 vatBreakdown[rateKey].gross += grossValue;
 
-                return { ...item, netValue, vatValue, grossValue };
+                return { ...item, unitPriceAfterDiscount, discountPct, netValue, vatValue, grossValue };
             });
 
             return {
@@ -527,19 +673,181 @@
                 totalNet,
                 totalVat,
                 totalGross,
-                vatBreakdown: Object.values(vatBreakdown)
+                vatBreakdown: Object.values(vatBreakdown),
+                isExempt
             };
         }
 
-        // Sync form inputs from state
+        // Switch Document Mode (Invoice / Receipt / Bill)
+        function setDocMode(mode) {
+            state.docMode = mode;
+            if (mode === 'receipt') {
+                state.docTitle = 'Paragon';
+                state.options.showBuyer = false;
+                state.options.showSignatures = false;
+                state.options.showBank = false;
+                state.options.showSaleDate = false;
+                if (state.docNumber.startsWith('FV/') || state.docNumber.startsWith('RACH/')) {
+                    state.docNumber = generateDocNumber('receipt');
+                }
+            } else if (mode === 'bill') {
+                state.docTitle = 'Rachunek';
+                state.vatExempt = true;
+                state.options.showBuyer = true;
+                state.options.showSignatures = true;
+                if (state.docNumber.startsWith('PAR/') || state.docNumber.startsWith('FV/')) {
+                    state.docNumber = generateDocNumber('bill');
+                }
+            } else {
+                state.docTitle = state.vatExempt ? 'Faktura' : 'Faktura VAT';
+                state.options.showBuyer = true;
+                state.options.showSignatures = true;
+                state.options.showBank = true;
+                state.options.showSaleDate = true;
+                if (state.docNumber.startsWith('PAR/') || state.docNumber.startsWith('RACH/')) {
+                    state.docNumber = generateDocNumber('invoice');
+                }
+            }
+            saveDraft();
+            syncFormFromState();
+        }
+
+        function toggleVatExempt(checked) {
+            state.vatExempt = checked;
+            if (state.docMode === 'invoice') {
+                if (checked && state.docTitle === 'Faktura VAT') state.docTitle = 'Faktura';
+                if (!checked && state.docTitle === 'Faktura') state.docTitle = 'Faktura VAT';
+            }
+            if (checked && !state.notes.trim()) {
+                state.notes = 'Zwolnienie z VAT na podstawie art. 113 ust. 1 i 9 ustawy o VAT.';
+            }
+            saveDraft();
+            syncFormFromState();
+        }
+
+        function renderModeButtons() {
+            ['invoice', 'receipt', 'bill'].forEach(m => {
+                const btn = document.getElementById(`modeBtn-${m}`);
+                if (state.docMode === m) {
+                    btn.className = 'py-2 px-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition-all flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = 'py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+                }
+            });
+        }
+
+        function renderAccentColorPicker() {
+            const container = document.getElementById('accentColorPicker');
+            container.innerHTML = ACCENT_COLORS.map(c => `
+                <button type="button" onclick="updateState('accentColor', '${c.id}'); renderAccentColorPicker();"
+                    class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all ${state.accentColor === c.id ? 'border-slate-900 bg-white ring-2 ring-slate-200' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                    <span class="w-3.5 h-3.5 rounded-full" style="background:${c.primary}"></span>
+                    ${c.label}
+                </button>
+            `).join('');
+        }
+
+        function renderCustomUnits() {
+            const list = document.getElementById('unitsList');
+            list.innerHTML = customUnits.map(u => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-white border border-slate-300 rounded-md">
+                    ${esc(u)}
+                    <button type="button" onclick="removeCustomUnit('${esc(u)}')" class="text-slate-400 hover:text-rose-600">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        function addCustomUnit() {
+            const input = document.getElementById('newUnitInput');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!customUnits.includes(val)) {
+                customUnits.push(val);
+                localStorage.setItem(STORAGE_KEYS.UNITS, JSON.stringify(customUnits));
+                renderCustomUnits();
+                renderItemsEditor();
+                showToast(`Dodano jednostkę: ${val}`);
+            }
+            input.value = '';
+        }
+
+        function removeCustomUnit(unit) {
+            if (customUnits.length <= 1) return;
+            customUnits = customUnits.filter(u => u !== unit);
+            localStorage.setItem(STORAGE_KEYS.UNITS, JSON.stringify(customUnits));
+            renderCustomUnits();
+            renderItemsEditor();
+        }
+
+        // Logo Upload / Removal (base64 in localStorage)
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024 * 1.5) {
+                showToast('Logo jest za duże (maks. 1,5 MB).', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                localStorage.setItem(STORAGE_KEYS.LOGO, e.target.result);
+                updateLogoUI();
+                renderPreview();
+                showToast('Logo zostało dodane.');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeLogo() {
+            localStorage.removeItem(STORAGE_KEYS.LOGO);
+            updateLogoUI();
+            renderPreview();
+            showToast('Logo zostało usunięte.');
+        }
+
+        function updateLogoUI() {
+            const logo = localStorage.getItem(STORAGE_KEYS.LOGO);
+            const thumb = document.getElementById('logoThumb');
+            const btn = document.getElementById('removeLogoBtn');
+            if (logo) {
+                thumb.src = logo;
+                thumb.classList.remove('hidden');
+                btn.classList.remove('hidden');
+            } else {
+                thumb.classList.add('hidden');
+                btn.classList.add('hidden');
+            }
+        }
+
+        // Sync Form Inputs from State
         function syncFormFromState() {
-            document.getElementById('docType').value = state.docType;
-            document.getElementById('docNumber').value = state.docNumber;
-            document.getElementById('issueDate').value = state.issueDate;
-            document.getElementById('saleDate').value = state.saleDate;
-            document.getElementById('dueDate').value = state.dueDate;
-            document.getElementById('paymentMethod').value = state.paymentMethod;
-            document.getElementById('currency').value = state.currency;
+            renderModeButtons();
+            renderAccentColorPicker();
+            renderCustomUnits();
+            updateLogoUI();
+
+            document.getElementById('vatExemptToggle').checked = !!state.vatExempt;
+            document.getElementById('docTitle').value = state.docTitle || '';
+            document.getElementById('docNumber').value = state.docNumber || '';
+            document.getElementById('issueDate').value = state.issueDate || '';
+            document.getElementById('saleDate').value = state.saleDate || '';
+            document.getElementById('dueDate').value = state.dueDate || '';
+            document.getElementById('paymentMethod').value = state.paymentMethod || 'Przelew';
+            document.getElementById('currency').value = state.currency || 'PLN';
+
+            const o = state.options;
+            document.getElementById('optShowNip').checked = o.showNip;
+            document.getElementById('optShowBank').checked = o.showBank;
+            document.getElementById('optShowPayment').checked = o.showPayment;
+            document.getElementById('optShowNotes').checked = o.showNotes;
+            document.getElementById('optShowSignatures').checked = o.showSignatures;
+            document.getElementById('optShowSaleDate').checked = o.showSaleDate;
+            document.getElementById('optShowBuyer').checked = o.showBuyer;
+            document.getElementById('optShowDiscount').checked = o.showDiscount;
+            document.getElementById('buyerLabel').value = o.buyerLabel || 'Nabywca';
+
+            document.getElementById('buyerHiddenHint').classList.toggle('hidden', o.showBuyer);
+            document.getElementById('buyerEditorBox').classList.toggle('opacity-50', !o.showBuyer);
 
             document.getElementById('sellerName').value = state.seller.name || '';
             document.getElementById('sellerNip').value = state.seller.nip || '';
@@ -549,16 +857,28 @@
             document.getElementById('buyerName').value = state.buyer.name || '';
             document.getElementById('buyerNip').value = state.buyer.nip || '';
             document.getElementById('buyerAddress').value = state.buyer.address || '';
-
             document.getElementById('notes').value = state.notes || '';
+
             renderItemsEditor();
             renderPreview();
         }
 
-        // Update handlers
         function updateState(field, value) {
             state[field] = value;
             saveDraft();
+            renderPreview();
+        }
+
+        function updateOption(key, value) {
+            state.options[key] = value;
+            saveDraft();
+            if (key === 'showDiscount') {
+                renderItemsEditor();
+            }
+            if (key === 'showBuyer') {
+                document.getElementById('buyerHiddenHint').classList.toggle('hidden', value);
+                document.getElementById('buyerEditorBox').classList.toggle('opacity-50', !value);
+            }
             renderPreview();
         }
 
@@ -574,7 +894,6 @@
             state.items[idx][field] = value;
             saveDraft();
             renderPreview();
-            // Update row subtotal label without losing input focus
             const calc = calculateTotals().items[idx];
             const netEl = document.getElementById(`row-net-${id}`);
             const vatEl = document.getElementById(`row-vat-${id}`);
@@ -589,8 +908,9 @@
                 id: uid(),
                 name: '',
                 qty: 1,
-                unit: 'szt.',
+                unit: customUnits[0] || 'szt.',
                 netPrice: 0,
+                discount: 0,
                 vatRate: '23'
             });
             saveDraft();
@@ -598,14 +918,32 @@
             renderPreview();
         }
 
+        function duplicateItem(id) {
+            const idx = state.items.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            const copy = { ...JSON.parse(JSON.stringify(state.items[idx])), id: uid() };
+            state.items.splice(idx + 1, 0, copy);
+            saveDraft();
+            renderItemsEditor();
+            renderPreview();
+            showToast('Zduplikowano pozycję.');
+        }
+
         function removeItem(id) {
             if (state.items.length <= 1) {
-                showToast('Faktura musi zawierać co najmniej jedną pozycję.', 'error');
+                showToast('Dokument musi mieć co najmniej jedną pozycję.', 'error');
                 return;
             }
             state.items = state.items.filter(i => i.id !== id);
             saveDraft();
             renderItemsEditor();
+            renderPreview();
+        }
+
+        function setNote(text) {
+            state.notes = text;
+            document.getElementById('notes').value = text;
+            saveDraft();
             renderPreview();
         }
 
@@ -625,141 +963,259 @@
             showToast('Zapisano domyślne dane sprzedawcy.');
         }
 
-        // Render Items in Editor
+        // Render Items Editor (adapts to VAT Exempt & Discount toggle)
         function renderItemsEditor() {
             const container = document.getElementById('itemsContainer');
-            const calc = calculateTotals().items;
+            const { items, isExempt } = calculateTotals();
+            const showDiscount = state.options.showDiscount;
 
             container.innerHTML = state.items.map((item, idx) => {
-                const c = calc[idx];
+                const c = items[idx];
+                const units = customUnits.includes(item.unit) ? customUnits : [item.unit, ...customUnits];
                 return `
-                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 shadow-sm relative">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 shadow-sm">
                         <div class="flex items-start gap-2">
-                            <span class="mt-2 w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                            <div class="flex-1">
-                                <input type="text" value="${esc(item.name)}" oninput="updateItem('${item.id}', 'name', this.value)" placeholder="Nazwa towaru lub usługi..." class="w-full text-sm font-medium bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
-                            </div>
-                            <button onclick="removeItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Usuń pozycję">
+                            <span class="mt-1.5 w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <input type="text" value="${esc(item.name)}" oninput="updateItem('${item.id}', 'name', this.value)" placeholder="Nazwa towaru lub usługi..." class="flex-1 text-sm font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
+                            <button onclick="duplicateItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg" title="Duplikuj">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="removeItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Usuń">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pl-0 sm:pl-8">
+                        <div class="grid grid-cols-2 sm:grid-cols-${isExempt ? (showDiscount ? '4' : '3') : (showDiscount ? '5' : '4')} gap-2 sm:pl-8">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Ilość</label>
-                                <input type="number" step="0.01" min="0" value="${item.qty}" oninput="updateItem('${item.id}', 'qty', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Ilość</label>
+                                <input type="number" step="0.01" min="0" value="${item.qty}" oninput="updateItem('${item.id}', 'qty', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Jednostka</label>
-                                <select onchange="updateItem('${item.id}', 'unit', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
-                                    ${['szt.', 'godz.', 'usł.', 'm²', 'kg'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">J.m.</label>
+                                <select onchange="updateItem('${item.id}', 'unit', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                                    ${units.map(u => `<option value="${esc(u)}" ${item.unit === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Cena netto</label>
-                                <input type="number" step="0.01" min="0" value="${item.netPrice}" oninput="updateItem('${item.id}', 'netPrice', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">${isExempt ? 'Cena jedn.' : 'Cena netto'}</label>
+                                <input type="number" step="0.01" min="0" value="${item.netPrice}" oninput="updateItem('${item.id}', 'netPrice', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Stawka VAT</label>
-                                <select onchange="updateItem('${item.id}', 'vatRate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
-                                    ${[
-                                        { v: '23', l: '23%' },
-                                        { v: '8', l: '8%' },
-                                        { v: '5', l: '5%' },
-                                        { v: '0', l: '0%' },
-                                        { v: 'zw', l: 'zw' }
-                                    ].map(r => `<option value="${r.v}" ${item.vatRate === r.v ? 'selected' : ''}>${r.l}</option>`).join('')}
-                                </select>
-                            </div>
+                            ${showDiscount ? `
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Rabat %</label>
+                                    <input type="number" step="1" min="0" max="100" value="${item.discount || 0}" oninput="updateItem('${item.id}', 'discount', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            ` : ''}
+                            ${!isExempt ? `
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">VAT</label>
+                                    <select onchange="updateItem('${item.id}', 'vatRate', this.value)" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-brand-500">
+                                        ${[
+                                            { v: '23', l: '23%' }, { v: '8', l: '8%' },
+                                            { v: '5', l: '5%' }, { v: '0', l: '0%' }, { v: 'zw', l: 'zw' }
+                                        ].map(r => `<option value="${r.v}" ${item.vatRate === r.v ? 'selected' : ''}>${r.l}</option>`).join('')}
+                                    </select>
+                                </div>
+                            ` : ''}
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-slate-500 pt-1 border-t border-slate-100 pl-0 sm:pl-8">
-                            <span>Netto: <strong id="row-net-${item.id}" class="text-slate-700">${formatMoney(c.netValue)}</strong></span>
-                            <span>VAT: <strong id="row-vat-${item.id}" class="text-slate-700">${formatMoney(c.vatValue)}</strong></span>
-                            <span>Brutto: <strong id="row-gross-${item.id}" class="text-brand-700">${formatMoney(c.grossValue)}</strong></span>
+                        <div class="flex flex-wrap justify-end gap-x-4 text-xs text-slate-500 pt-1 border-t border-slate-100">
+                            ${!isExempt ? `
+                                <span>Netto: <strong id="row-net-${item.id}" class="text-slate-700">${formatMoney(c.netValue)}</strong></span>
+                                <span>VAT: <strong id="row-vat-${item.id}" class="text-slate-700">${formatMoney(c.vatValue)}</strong></span>
+                            ` : ''}
+                            <span>${isExempt ? 'Wartość:' : 'Brutto:'} <strong id="row-gross-${item.id}" class="text-brand-700">${formatMoney(c.grossValue)}</strong></span>
                         </div>
                     </div>
                 `;
             }).join('');
-
             lucide.createIcons();
         }
 
-        // Render Live A4 Preview
+        // Render Live Preview (Receipt 80mm OR A4 Invoice)
         function renderPreview() {
-            const { items, totalNet, totalVat, totalGross, vatBreakdown } = calculateTotals();
-            const isReceipt = state.docType === 'Rachunek';
+            const container = document.getElementById('invoicePreview');
+            if (state.docMode === 'receipt') {
+                renderReceiptPreview(container);
+            } else {
+                renderA4Preview(container);
+            }
+        }
 
-            const preview = document.getElementById('invoicePreview');
-            preview.innerHTML = `
-                <div>
-                    <!-- Top Header -->
-                    <div class="flex justify-between items-start gap-6 pb-6 border-b-2 border-brand-800">
+        function renderReceiptPreview(container) {
+            const { items, totalNet, totalVat, totalGross, vatBreakdown, isExempt } = calculateTotals();
+            const o = state.options;
+            const logo = localStorage.getItem(STORAGE_KEYS.LOGO);
+
+            container.className = 'receipt-paper text-[12px] leading-snug';
+            container.innerHTML = `
+                <div class="text-center pb-3 border-b border-dashed border-slate-400">
+                    ${logo ? `<img src="${logo}" class="max-h-12 mx-auto mb-2 object-contain" alt="Logo">` : ''}
+                    <div class="font-bold text-sm uppercase">${esc(state.seller.name || 'SPRZEDAWCA')}</div>
+                    ${state.seller.address ? `<div class="text-[11px] text-slate-700 whitespace-pre-line mt-0.5">${esc(state.seller.address)}</div>` : ''}
+                    ${o.showNip && state.seller.nip ? `<div class="text-[11px] mt-0.5">NIP: ${esc(state.seller.nip)}</div>` : ''}
+                </div>
+
+                <div class="py-2.5 text-center border-b border-dashed border-slate-400">
+                    <div class="text-base font-bold uppercase tracking-widest">${esc(state.docTitle || 'PARAGON')}</div>
+                    <div class="text-[10px] text-slate-500">Niefiskalny dowód sprzedaży</div>
+                    <div class="flex justify-between text-[11px] mt-2 text-slate-700">
+                        <span>Nr: ${esc(state.docNumber)}</span>
+                        <span>${formatDatePL(state.issueDate)}</span>
+                    </div>
+                    ${o.showSaleDate ? `<div class="text-left text-[10px] text-slate-600">Data sprzed.: ${formatDatePL(state.saleDate)}</div>` : ''}
+                </div>
+
+                ${o.showBuyer && (state.buyer.name || state.buyer.nip) ? `
+                    <div class="py-2 border-b border-dashed border-slate-400 text-[11px]">
+                        <div class="font-bold uppercase text-[10px]">${esc(o.buyerLabel || 'Nabywca')}:</div>
+                        <div>${esc(state.buyer.name)}</div>
+                        ${o.showNip && state.buyer.nip ? `<div>NIP: ${esc(state.buyer.nip)}</div>` : ''}
+                    </div>
+                ` : ''}
+
+                <div class="py-2.5 border-b border-dashed border-slate-400 space-y-2">
+                    ${items.map((item, idx) => `
                         <div>
-                            <div class="inline-block px-2.5 py-0.5 rounded bg-brand-50 text-brand-800 text-[10px] font-bold uppercase tracking-widest mb-2">
-                                Oryginał / Kopia
+                            <div class="font-semibold">${idx + 1}. ${esc(item.name || 'Pozycja')}</div>
+                            <div class="flex justify-between text-[11px] text-slate-700 pl-2">
+                                <span>
+                                    ${Number(item.qty).toLocaleString('pl-PL')} ${esc(item.unit)} &times; ${formatMoney(item.unitPriceAfterDiscount)}
+                                    ${!isExempt ? ` (${item.vatRate === 'zw' ? 'zw' : esc(item.vatRate) + '%'})` : ''}
+                                </span>
+                                <span class="font-semibold text-slate-900">${formatMoney(item.grossValue)}</span>
                             </div>
-                            <h1 class="text-3xl font-extrabold text-brand-900 tracking-tight">${esc(state.docType)}</h1>
-                            <p class="text-base font-bold text-slate-700 mt-1">nr ${esc(state.docNumber || '—')}</p>
                         </div>
-                        <div class="text-right text-xs space-y-1.5 text-slate-600 min-w-[180px]">
+                    `).join('')}
+                </div>
+
+                ${!isExempt ? `
+                    <div class="py-2 border-b border-dashed border-slate-400 text-[10px] space-y-0.5 text-slate-700">
+                        ${vatBreakdown.map(v => `
+                            <div class="flex justify-between">
+                                <span>VAT ${v.rate === 'zw' ? 'zw' : v.rate + '%'} (${formatMoney(v.net)})</span>
+                                <span>${formatMoney(v.vat)}</span>
+                            </div>
+                        `).join('')}
+                        <div class="flex justify-between font-semibold pt-1">
+                            <span>RAZEM NETTO:</span><span>${formatMoney(totalNet)}</span>
+                        </div>
+                        <div class="flex justify-between font-semibold">
+                            <span>RAZEM VAT:</span><span>${formatMoney(totalVat)}</span>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="py-3 border-b border-dashed border-slate-400">
+                    <div class="flex justify-between items-baseline text-base font-bold">
+                        <span>DO ZAPŁATY:</span>
+                        <span>${formatMoney(totalGross)}</span>
+                    </div>
+                    ${o.showPayment ? `
+                        <div class="flex justify-between text-[11px] mt-1.5 text-slate-700">
+                            <span>Płatność:</span>
+                            <span>${esc(state.paymentMethod)}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                ${o.showNotes && state.notes ? `
+                    <div class="py-2 border-b border-dashed border-slate-400 text-[10px] text-center text-slate-700 whitespace-pre-line">
+                        ${esc(state.notes)}
+                    </div>
+                ` : ''}
+
+                <div class="pt-4 text-center space-y-1">
+                    <div class="font-bold text-xs uppercase tracking-wider">Dziękujemy za zakupy!</div>
+                    <div class="text-[10px] text-slate-500">Zapraszamy ponownie</div>
+                </div>
+            `;
+        }
+
+        function renderA4Preview(container) {
+            const { items, totalNet, totalVat, totalGross, vatBreakdown, isExempt } = calculateTotals();
+            const o = state.options;
+            const accent = getAccent();
+            const logo = localStorage.getItem(STORAGE_KEYS.LOGO);
+            const showDiscount = o.showDiscount;
+
+            container.className = 'a4-paper flex flex-col justify-between text-slate-800';
+            container.innerHTML = `
+                <div>
+                    <!-- Header -->
+                    <div class="flex justify-between items-start gap-6 pb-5" style="border-bottom: 3px solid ${accent.primary};">
+                        <div class="flex items-start gap-4">
+                            ${logo ? `<img src="${logo}" class="max-h-16 max-w-[140px] object-contain rounded" alt="Logo">` : ''}
+                            <div>
+                                <h1 class="text-3xl font-extrabold tracking-tight" style="color:${accent.primary};">${esc(state.docTitle || 'Faktura')}</h1>
+                                <p class="text-base font-bold text-slate-700 mt-1">nr ${esc(state.docNumber || '—')}</p>
+                            </div>
+                        </div>
+                        <div class="text-right text-xs space-y-1.5 text-slate-600 min-w-[190px]">
                             <div class="flex justify-between gap-4">
                                 <span>Data wystawienia:</span>
                                 <span class="font-semibold text-slate-900">${formatDatePL(state.issueDate)}</span>
                             </div>
-                            <div class="flex justify-between gap-4">
-                                <span>Data sprzedaży:</span>
-                                <span class="font-semibold text-slate-900">${formatDatePL(state.saleDate)}</span>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span>Termin płatności:</span>
-                                <span class="font-semibold text-brand-800">${formatDatePL(state.dueDate)}</span>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span>Metoda płatności:</span>
-                                <span class="font-semibold text-slate-900">${esc(state.paymentMethod)}</span>
-                            </div>
+                            ${o.showSaleDate ? `
+                                <div class="flex justify-between gap-4">
+                                    <span>Data sprzedaży:</span>
+                                    <span class="font-semibold text-slate-900">${formatDatePL(state.saleDate)}</span>
+                                </div>
+                            ` : ''}
+                            ${o.showPayment ? `
+                                <div class="flex justify-between gap-4">
+                                    <span>Termin płatności:</span>
+                                    <span class="font-semibold" style="color:${accent.primary};">${formatDatePL(state.dueDate)}</span>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span>Forma płatności:</span>
+                                    <span class="font-semibold text-slate-900">${esc(state.paymentMethod)}</span>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
 
-                    <!-- Parties Grid -->
-                    <div class="grid grid-cols-2 gap-8 py-6 border-b border-slate-200 text-xs">
+                    <!-- Parties -->
+                    <div class="grid ${o.showBuyer ? 'grid-cols-2' : 'grid-cols-1'} gap-8 py-6 border-b border-slate-200 text-xs">
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700 mb-2">Sprzedawca</p>
+                            <p class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color:${accent.primary};">Sprzedawca</p>
                             <p class="text-sm font-bold text-slate-900">${esc(state.seller.name || '—')}</p>
-                            ${state.seller.nip ? `<p class="mt-1 text-slate-700">NIP: <span class="font-semibold">${esc(state.seller.nip)}</span></p>` : ''}
+                            ${o.showNip && state.seller.nip ? `<p class="mt-1 text-slate-700">NIP: <span class="font-semibold">${esc(state.seller.nip)}</span></p>` : ''}
                             <p class="mt-1 text-slate-600 whitespace-pre-line leading-relaxed">${esc(state.seller.address || '')}</p>
-                            ${state.seller.bank ? `
-                                <div class="mt-3 pt-2 border-t border-slate-100">
+                            ${o.showBank && state.seller.bank ? `
+                                <div class="mt-2.5 pt-2 border-t border-slate-100">
                                     <p class="text-[10px] uppercase font-semibold text-slate-400">Numer konta bankowego</p>
                                     <p class="font-mono font-semibold text-slate-800 mt-0.5 text-[11px]">${esc(state.seller.bank)}</p>
                                 </div>
                             ` : ''}
                         </div>
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700 mb-2">Nabywca</p>
-                            <p class="text-sm font-bold text-slate-900">${esc(state.buyer.name || '—')}</p>
-                            ${state.buyer.nip ? `<p class="mt-1 text-slate-700">NIP: <span class="font-semibold">${esc(state.buyer.nip)}</span></p>` : ''}
-                            <p class="mt-1 text-slate-600 whitespace-pre-line leading-relaxed">${esc(state.buyer.address || '')}</p>
-                        </div>
+                        ${o.showBuyer ? `
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color:${accent.primary};">${esc(o.buyerLabel || 'Nabywca')}</p>
+                                <p class="text-sm font-bold text-slate-900">${esc(state.buyer.name || '—')}</p>
+                                ${o.showNip && state.buyer.nip ? `<p class="mt-1 text-slate-700">NIP: <span class="font-semibold">${esc(state.buyer.nip)}</span></p>` : ''}
+                                <p class="mt-1 text-slate-600 whitespace-pre-line leading-relaxed">${esc(state.buyer.address || '')}</p>
+                            </div>
+                        ` : ''}
                     </div>
 
-                    <!-- Line Items Table -->
+                    <!-- Table -->
                     <div class="mt-6">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="bg-slate-900 text-white">
+                                <tr class="text-white" style="background:${accent.primary};">
                                     <th class="py-2.5 px-2.5 rounded-tl-lg font-semibold w-8 text-center">Lp.</th>
                                     <th class="py-2.5 px-2.5 font-semibold">Nazwa towaru / usługi</th>
                                     <th class="py-2.5 px-2 font-semibold text-right w-14">Ilość</th>
-                                    <th class="py-2.5 px-2 font-semibold text-center w-12">Jm.</th>
-                                    <th class="py-2.5 px-2 font-semibold text-right w-24">Cena netto</th>
-                                    <th class="py-2.5 px-2 font-semibold text-right w-24">Wartość netto</th>
-                                    ${!isReceipt ? `
+                                    <th class="py-2.5 px-2 font-semibold text-center w-12">J.m.</th>
+                                    <th class="py-2.5 px-2 font-semibold text-right w-24">${isExempt ? 'Cena jedn.' : 'Cena netto'}</th>
+                                    ${showDiscount ? `<th class="py-2.5 px-2 font-semibold text-center w-14">Rabat</th>` : ''}
+                                    ${!isExempt ? `
+                                        <th class="py-2.5 px-2 font-semibold text-right w-24">Netto</th>
                                         <th class="py-2.5 px-2 font-semibold text-center w-12">VAT</th>
                                         <th class="py-2.5 px-2 font-semibold text-right w-20">Kwota VAT</th>
                                     ` : ''}
-                                    <th class="py-2.5 px-2.5 rounded-tr-lg font-semibold text-right w-24">Wartość brutto</th>
+                                    <th class="py-2.5 px-2.5 rounded-tr-lg font-semibold text-right w-24">${isExempt ? 'Wartość' : 'Brutto'}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200 border-b border-slate-300">
@@ -770,8 +1226,9 @@
                                         <td class="py-2.5 px-2 text-right">${Number(item.qty).toLocaleString('pl-PL')}</td>
                                         <td class="py-2.5 px-2 text-center text-slate-600">${esc(item.unit)}</td>
                                         <td class="py-2.5 px-2 text-right whitespace-nowrap">${formatMoney(item.netPrice)}</td>
-                                        <td class="py-2.5 px-2 text-right whitespace-nowrap">${formatMoney(item.netValue)}</td>
-                                        ${!isReceipt ? `
+                                        ${showDiscount ? `<td class="py-2.5 px-2 text-center">${item.discountPct}%</td>` : ''}
+                                        ${!isExempt ? `
+                                            <td class="py-2.5 px-2 text-right whitespace-nowrap">${formatMoney(item.netValue)}</td>
                                             <td class="py-2.5 px-2 text-center">${item.vatRate === 'zw' ? 'zw' : esc(item.vatRate) + '%'}</td>
                                             <td class="py-2.5 px-2 text-right whitespace-nowrap">${formatMoney(item.vatValue)}</td>
                                         ` : ''}
@@ -782,11 +1239,10 @@
                         </table>
                     </div>
 
-                    <!-- Summary & VAT Breakdown -->
+                    <!-- Totals -->
                     <div class="mt-6 flex flex-col sm:flex-row justify-between items-start gap-6">
-                        <!-- VAT Breakdown Table -->
                         <div class="w-full sm:w-auto flex-1">
-                            ${!isReceipt ? `
+                            ${!isExempt ? `
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Podsumowanie VAT wg stawek</p>
                                 <table class="w-full max-w-sm text-[11px] border border-slate-200 rounded-lg overflow-hidden">
                                     <thead class="bg-slate-100 text-slate-600">
@@ -811,48 +1267,49 @@
                             ` : ''}
                         </div>
 
-                        <!-- Total Box -->
-                        <div class="w-full sm:w-64 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-                            <div class="flex justify-between text-slate-600">
-                                <span>Razem netto:</span>
-                                <span class="font-semibold text-slate-900">${formatMoney(totalNet)}</span>
-                            </div>
-                            ${!isReceipt ? `
+                        <div class="w-full sm:w-64 rounded-xl p-4 space-y-2 text-xs border" style="background:${accent.light}; border-color:${accent.border};">
+                            ${!isExempt ? `
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Razem netto:</span>
+                                    <span class="font-semibold text-slate-900">${formatMoney(totalNet)}</span>
+                                </div>
                                 <div class="flex justify-between text-slate-600">
                                     <span>Razem VAT:</span>
                                     <span class="font-semibold text-slate-900">${formatMoney(totalVat)}</span>
                                 </div>
                             ` : ''}
-                            <div class="pt-2 border-t-2 border-brand-800 flex justify-between items-baseline">
-                                <span class="text-xs font-bold uppercase text-brand-900">Do zapłaty:</span>
-                                <span class="text-lg font-extrabold text-brand-800">${formatMoney(totalGross)}</span>
+                            <div class="${!isExempt ? 'pt-2 border-t-2' : ''} flex justify-between items-baseline" style="${!isExempt ? 'border-color:' + accent.primary : ''}">
+                                <span class="text-xs font-bold uppercase" style="color:${accent.primary};">Razem do zapłaty:</span>
+                                <span class="text-lg font-extrabold" style="color:${accent.primary};">${formatMoney(totalGross)}</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Notes -->
-                    ${state.notes ? `
-                        <div class="mt-6 p-3.5 rounded-lg bg-brand-50/50 border border-brand-100 text-xs">
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand-800 mb-1">Uwagi / Adnotacje</p>
+                    <!-- Notes / VAT Exemption -->
+                    ${o.showNotes && state.notes ? `
+                        <div class="mt-6 p-3.5 rounded-lg border text-xs" style="background:${accent.light}; border-color:${accent.border};">
+                            <p class="text-[10px] font-bold uppercase tracking-wider mb-1" style="color:${accent.primary};">${isExempt ? 'Uwagi / Podstawa zwolnienia z VAT' : 'Uwagi / Adnotacje'}</p>
                             <p class="text-slate-700 whitespace-pre-line leading-relaxed">${esc(state.notes)}</p>
                         </div>
                     ` : ''}
                 </div>
 
-                <!-- Footer / Signatures -->
-                <div class="mt-14 pt-6 border-t border-slate-200">
-                    <div class="grid grid-cols-2 gap-16 text-center text-[11px] text-slate-500">
-                        <div>
-                            <div class="h-12 border-b border-dashed border-slate-300 mb-2"></div>
-                            <p>Podpis osoby upoważnionej do odbioru</p>
+                <!-- Signatures & Footer -->
+                <div class="mt-12 pt-4">
+                    ${o.showSignatures ? `
+                        <div class="grid grid-cols-2 gap-16 text-center text-[11px] text-slate-500 pt-4 border-t border-slate-200">
+                            <div>
+                                <div class="h-12 border-b border-dashed border-slate-300 mb-2"></div>
+                                <p>Osoba upoważniona do odbioru</p>
+                            </div>
+                            <div>
+                                <div class="h-12 border-b border-dashed border-slate-300 mb-2"></div>
+                                <p>Osoba upoważniona do wystawienia</p>
+                            </div>
                         </div>
-                        <div>
-                            <div class="h-12 border-b border-dashed border-slate-300 mb-2"></div>
-                            <p>Podpis osoby upoważnionej do wystawienia</p>
-                        </div>
-                    </div>
+                    ` : ''}
                     <p class="text-center text-[10px] text-slate-400 mt-6">
-                        Wygenerowano w aplikacji FakturaPRO • ${esc(state.docType)} nr ${esc(state.docNumber)}
+                        Wygenerowano w aplikacji FakturaPRO • ${esc(state.docTitle)} nr ${esc(state.docNumber)}
                     </p>
                 </div>
             `;
@@ -860,16 +1317,11 @@
 
         // History Management
         function getHistory() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
-            } catch {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); } catch { return []; }
         }
 
         function updateHistoryBadge() {
-            const count = getHistory().length;
-            document.getElementById('historyBadge').textContent = count;
+            document.getElementById('historyBadge').textContent = getHistory().length;
         }
 
         function saveToHistory() {
@@ -880,7 +1332,6 @@
                 savedAt: new Date().toISOString(),
                 totalGross: totals.totalGross
             };
-
             const existingIdx = history.findIndex(h => h.id === state.id);
             if (existingIdx >= 0) {
                 history[existingIdx] = record;
@@ -889,16 +1340,20 @@
                 history.unshift(record);
                 showToast('Zapisano dokument w historii.');
             }
-
             localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
             updateHistoryBadge();
         }
 
-        function createNewInvoice() {
-            state = createDefaultInvoice();
+        function createNewDocument() {
+            state = createDefaultDocument(state.docMode);
             saveDraft();
             syncFormFromState();
-            showToast('Utworzono nowy pusty dokument.', 'info');
+            showToast('Utworzono nowy dokument.', 'info');
+        }
+
+        function setHistoryFilter(filter) {
+            historyFilter = filter;
+            renderHistoryList();
         }
 
         function openHistoryModal() {
@@ -911,15 +1366,26 @@
         }
 
         function renderHistoryList() {
-            const history = getHistory();
-            const list = document.getElementById('historyList');
+            ['all', 'invoice', 'receipt'].forEach(f => {
+                const btn = document.getElementById(`hFilter-${f}`);
+                btn.className = historyFilter === f
+                    ? 'px-3 py-1 text-xs font-semibold rounded-full bg-brand-700 text-white transition-colors'
+                    : 'px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+            });
 
+            let history = getHistory();
+            if (historyFilter === 'receipt') {
+                history = history.filter(h => h.docMode === 'receipt');
+            } else if (historyFilter === 'invoice') {
+                history = history.filter(h => h.docMode !== 'receipt');
+            }
+
+            const list = document.getElementById('historyList');
             if (history.length === 0) {
                 list.innerHTML = `
                     <div class="text-center py-12 text-slate-400">
                         <i data-lucide="folder-open" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
-                        <p class="text-sm font-medium text-slate-600">Brak zapisanych dokumentów</p>
-                        <p class="text-xs mt-1">Kliknij „Zapisz” w górnym menu, aby dodać fakturę do historii.</p>
+                        <p class="text-sm font-medium text-slate-600">Brak dokumentów w tej kategorii</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -930,11 +1396,14 @@
                 <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm hover:border-brand-300 transition-colors">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-brand-50 text-brand-700">${esc(item.docType)}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded ${item.docMode === 'receipt' ? 'bg-amber-50 text-amber-700' : 'bg-brand-50 text-brand-700'}">
+                                ${esc(item.docTitle || item.docMode)}
+                            </span>
                             <span class="text-sm font-bold text-slate-900">${esc(item.docNumber)}</span>
+                            ${item.vatExempt ? `<span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-slate-100 text-slate-600">Bez VAT</span>` : ''}
                         </div>
                         <p class="text-xs text-slate-600 mt-1">
-                            Nabywca: <span class="font-medium text-slate-800">${esc(item.buyer?.name || 'Brak nazwy')}</span>
+                            ${item.docMode === 'receipt' ? 'Paragon niefiskalny' : `Nabywca: <span class="font-medium text-slate-800">${esc(item.buyer?.name || 'Brak nazwy')}</span>`}
                             • Data: ${formatDatePL(item.issueDate)}
                         </p>
                     </div>
@@ -954,13 +1423,11 @@
                     </div>
                 </div>
             `).join('');
-
             lucide.createIcons();
         }
 
         function loadFromHistory(id) {
-            const history = getHistory();
-            const found = history.find(h => h.id === id);
+            const found = getHistory().find(h => h.id === id);
             if (!found) return;
             state = JSON.parse(JSON.stringify(found));
             saveDraft();
@@ -970,8 +1437,7 @@
         }
 
         function duplicateFromHistory(id) {
-            const history = getHistory();
-            const found = history.find(h => h.id === id);
+            const found = getHistory().find(h => h.id === id);
             if (!found) return;
             const copy = JSON.parse(JSON.stringify(found));
             copy.id = uid();
@@ -992,7 +1458,7 @@
             showToast('Usunięto dokument z historii.');
         }
 
-        // JSON Export & Import
+        // JSON Export / Import
         function downloadJSON(data, filename) {
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1004,9 +1470,9 @@
         }
 
         function exportCurrentJSON() {
-            const safeNum = (state.docNumber || 'faktura').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeNum = (state.docNumber || 'dokument').replace(/[^a-zA-Z0-9_-]/g, '_');
             downloadJSON(state, `FakturaPRO_${safeNum}.json`);
-            showToast('Wyeksportowano bieżącą fakturę do JSON.');
+            showToast('Wyeksportowano bieżący dokument do JSON.');
         }
 
         function exportAllHistoryJSON() {
@@ -1027,21 +1493,20 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (Array.isArray(parsed)) {
-                        const existing = getHistory();
-                        const merged = [...parsed, ...existing];
+                        const merged = [...parsed, ...getHistory()];
                         localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(merged));
                         updateHistoryBadge();
-                        showToast(`Zaimportowano ${parsed.length} dokumentów do historii.`);
+                        showToast(`Zaimportowano ${parsed.length} dokumentów.`);
                     } else if (parsed && typeof parsed === 'object' && parsed.items) {
                         state = parsed;
                         if (!state.id) state.id = uid();
                         saveDraft();
                         syncFormFromState();
-                        showToast('Zaimportowano fakturę z pliku JSON.');
+                        showToast('Zaimportowano dokument z pliku JSON.');
                     } else {
-                        throw new Error('Nieprawidłowy format pliku');
+                        throw new Error();
                     }
-                } catch (err) {
+                } catch {
                     showToast('Błąd importu: nieprawidłowy plik JSON.', 'error');
                 }
                 event.target.value = '';
@@ -1072,16 +1537,15 @@
             }
         }
 
-        // Initialize on load
         window.addEventListener('DOMContentLoaded', () => {
             try {
                 const draft = localStorage.getItem(STORAGE_KEYS.DRAFT);
                 if (draft) {
                     const parsed = JSON.parse(draft);
-                    if (parsed && parsed.items) state = parsed;
+                    if (parsed && parsed.items && parsed.options) state = parsed;
                 }
-            } catch (e) {
-                state = createDefaultInvoice();
+            } catch {
+                state = createDefaultDocument('invoice');
             }
             syncFormFromState();
             updateHistoryBadge();
